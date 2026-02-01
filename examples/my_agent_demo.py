@@ -110,16 +110,25 @@ class MyInfoAgent(ToolCallAgent):
 
 
 async def main():
-    print("=== Using InfoAssistantAgent with New LLM Architecture ===")
+    print("=== Using InfoAssistantAgent with Gemini ===")
 
-    # Use LLM manager architecture (only option now)
+    # 强制使用Gemini LLM
+    from spoon_ai.llm.manager import get_llm_manager
+    manager = get_llm_manager()
+    
+    # 设置Gemini为默认提供商
+    manager.default_provider = "gemini"
+    manager.fallback_chain = ["gemini", "openai"]  # Gemini优先
+    
+    print(f"✓ Default provider: {manager.default_provider}")
+    print(f"✓ Fallback chain: {manager.fallback_chain}")
+
     info_agent = MyInfoAgent(
         llm=ChatBot(
-            llm_provider="openai",
-            model_name="gpt-4.1"
+            llm_provider="gemini",
+            model_name="gemini-2.5-flash"  # 使用免费额度充足的模型
         )
     )
-    print("✓ Using LLM manager architecture")
 
     # Reset the Agent state
     info_agent.clear()
